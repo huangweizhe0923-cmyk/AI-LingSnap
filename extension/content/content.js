@@ -7,49 +7,67 @@
 
   console.log('[LingNote] Content script ready');
 
+  let pendingRequest = null;
+
   // ── Text Selection Handler ──
   document.addEventListener('mouseup', () => {
-    const selection = window.getSelection();
-    const text = selection.toString().trim();
-    if (!text || text.length < 1) {
+    setTimeout(() => {
+      const selection = window.getSelection();
+      const text = selection.toString().trim();
+      if (!text || text.length < 1) {
+        return;
+      }
+
+      // Detect language
+      const lang = detectLanguage(text);
+      if (!lang) return;
+
+      // Get viewport-relative position (bubble uses position:fixed)
+      const range = selection.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+
+      // Show bubble near the selection
+      Bubble.showCompact(
+        rect.left,
+        rect.bottom + 6,
+        text
+      );
+
+      // Request analysis from Service Worker
+      pendingRequest = text;
+      chrome.runtime.sendMessage({
+        type: 'ANALYZE',
+        text,
+        lang
+      }, (response) => {
+        // Only show result if user hasn't selected something else
+        if (pendingRequest !== text) return;
+
+        if (chrome.runtime.lastError) {
+          console.error('[LingNote] Analyze error:', chrome.runtime.lastError);
+          return;
+        }
+        if (response && response.error) {
+          Bubble.showError(response.error);
+          return;
+        }
+        if (response) {
+          response.text = text;
+          response.lang = lang;
+          Bubble.showResult(response);
+        }
+      });
+    }, 10);
+  });
+
+  // ── Hide bubble on click elsewhere ──
+  document.addEventListener('mousedown', (e) => {
+    // Don't hide if clicking inside bubble or sidebar
+    if (e.target.closest('#lingnote-bubble-host') ||
+        e.target.closest('#lingnote-sidebar-host')) {
       return;
     }
-
-    // Detect language
-    const lang = detectLanguage(text);
-    if (!lang) return; // Not Japanese or Korean
-
-    // Get position
-    const range = selection.getRangeAt(0);
-    const rect = range.getBoundingClientRect();
-
-    // Show bubble at selection position
-    Bubble.showCompact(
-      rect.left + window.scrollX,
-      rect.bottom + window.scrollY,
-      text
-    );
-
-    // Request analysis from Service Worker
-    chrome.runtime.sendMessage({
-      type: 'ANALYZE',
-      text,
-      lang
-    }, (response) => {
-      if (chrome.runtime.lastError) {
-        console.error('[LingNote] Analyze error:', chrome.runtime.lastError);
-        return;
-      }
-      if (response && response.error) {
-        Bubble.showError(response.error);
-        return;
-      }
-      if (response) {
-        response.text = text;
-        response.lang = lang;
-        Bubble.showResult(response);
-      }
-    });
+    Bubble.hide();
   });
 
   // ── Message Listener (from Service Worker) ──

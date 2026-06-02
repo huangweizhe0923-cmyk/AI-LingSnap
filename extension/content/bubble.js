@@ -186,6 +186,24 @@ const Bubble = {
     return `<div class="bubble-tokens">${parts.join(' · ')}</div>`;
   },
 
+  /** Show error message in the bubble */
+  showError(message) {
+    if (!this.shadow) return;
+    const bubble = this.shadow.querySelector('.bubble');
+    if (!bubble) return;
+
+    const darkMode = true;
+    bubble.innerHTML = `
+      <div class="bubble-header">
+        <span class="bubble-text" style="color:${darkMode?'#f38ba8':'#e53935'};">出错了</span>
+        <span class="bubble-btn" id="ln-close" style="border:none;background:none;cursor:pointer;color:${darkMode?'#f38ba8':'#e53935'};">✕</span>
+      </div>
+      <div style="font-size:12px;margin-bottom:10px;">${this.escapeHtml(message)}</div>
+      <button class="bubble-btn" id="ln-retry" style="width:100%;">🔄 重试</button>
+    `;
+    bubble.querySelector('#ln-close').addEventListener('click', () => this.hide());
+  },
+
   /** Hide bubble */
   hide() {
     if (this.host) this.host.style.display = 'none';
