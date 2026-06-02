@@ -3,10 +3,11 @@
 body {
   width: 380px;
   max-height: 520px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-size: 13px;
-  background: #fff;
-  color: #1a1a1a;
+  line-height: 1.6;
+  background: #fafaf7;
+  color: #2e2e2e;
 }
 
 #app {
@@ -20,8 +21,8 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 14px;
-  background: #1a73e8;
+  padding: 14px 16px;
+  background: #3a7d44;
   color: #fff;
 }
 
@@ -37,31 +38,33 @@ header h1 { font-size: 15px; font-weight: 700; }
   color: #fff;
   border: none;
   border-radius: 6px;
-  padding: 4px 10px;
+  padding: 5px 12px;
   font-size: 14px;
   cursor: pointer;
+  line-height: 1.4;
 }
 
 .filter-bar {
   display: flex;
   gap: 8px;
-  padding: 10px 14px;
-  background: #f8f9fa;
-  border-bottom: 1px solid #eee;
+  padding: 10px 16px;
+  background: #f0f0eb;
+  border-bottom: 1px solid #e0e0d8;
 }
 
 .filter-bar input {
   flex: 1;
-  padding: 6px 10px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  padding: 7px 10px;
+  border: 1px solid #d5d5d0;
+  border-radius: 7px;
   font-size: 12px;
+  background: #fff;
 }
 
 .filter-bar select {
-  padding: 6px 8px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  padding: 7px 10px;
+  border: 1px solid #d5d5d0;
+  border-radius: 7px;
   font-size: 12px;
   background: #fff;
 }
@@ -76,13 +79,14 @@ header h1 { font-size: 15px; font-weight: 700; }
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
-  border-bottom: 1px solid #f0f0f0;
+  padding: 13px 16px;
+  border-bottom: 1px solid #ecece6;
   cursor: pointer;
+  line-height: 1.5;
 }
 
-.session-item:hover { background: #f8f9fa; }
-.session-item.active { background: #e8f0fe; }
+.session-item:hover { background: #f0f0eb; }
+.session-item.active { background: #e8efe6; }
 
 .session-item .status-dot {
   width: 8px; height: 8px;
@@ -122,24 +126,25 @@ header h1 { font-size: 15px; font-weight: 700; }
 footer {
   display: flex;
   gap: 8px;
-  padding: 10px 14px;
-  background: #f8f9fa;
-  border-top: 1px solid #eee;
+  padding: 12px 16px;
+  background: #f0f0eb;
+  border-top: 1px solid #e0e0d8;
 }
 
 footer button {
   flex: 1;
-  padding: 7px 0;
-  border-radius: 6px;
-  font-size: 11px;
+  padding: 8px 0;
+  border-radius: 7px;
+  font-size: 11.5px;
   cursor: pointer;
   background: #fff;
-  border: 1px solid #ddd;
-  color: #333;
+  border: 1px solid #d5d5d0;
+  color: #3a3a3a;
+  line-height: 1.4;
 }
 
 footer button.primary {
-  background: #1a73e8;
+  background: #3a7d44;
   color: #fff;
   border: none;
   font-weight: 600;

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AI LingSnap Icon Generator</title>
+<style>
+  body { font-family: sans-serif; max-width: 660px; margin: 40px auto; padding: 20px; background:#fafaf7; }
+  h1 { color: #1b5e20; } h2 { font-size: 16px; margin-top: 28px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; margin: 16px 0; }
+  .card { text-align: center; background: #fff; padding: 12px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  canvas { border-radius: 8px; display: block; }
+  button { padding: 9px 20px; font-size: 13px; background: #1b5e20; color: #fff; border: none; border-radius: 6px; cursor: pointer; margin: 3px; }
+  button:hover { opacity: 0.85; }
+  button.outline { background: #fff; color: #1b5e20; border: 1px solid #1b5e20; }
+  .note { background: #fff3cd; padding: 12px; border-radius: 8px; font-size: 13px; margin: 12px 0; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>AI LingSnap — Icon Generator</h1>
+
+<h2>扩展图标（必需）</h2>
+<div class="row">
+  <div class="card"><canvas id="c16" width="16" height="16"></canvas><p>16×16</p><button onclick="download('c16','icon-16.png')">下载</button></div>
+  <div class="card"><canvas id="c48" width="48" height="48"></canvas><p>48×48</p><button onclick="download('c48','icon-48.png')">下载</button></div>
+  <div class="card"><canvas id="c128" width="128" height="128"></canvas><p>128×128</p><button onclick="download('c128','icon-128.png')">下载</button></div>
+</div>
+<button onclick="downloadAll()" style="font-size:15px;padding:11px 28px;">📥 一键下载全部图标</button>
+
+<h2>商店展示图（可选）</h2>
+<div class="row">
+  <div class="card"><canvas id="s1" width="440" height="280"></canvas><p>截图 1</p><button onclick="download('s1','screenshot-1.png')">下载</button></div>
+  <div class="card"><canvas id="s2" width="440" height="280"></canvas><p>截图 2</p><button onclick="download('s2','screenshot-2.png')">下载</button></div>
+  <div class="card"><canvas id="s3" width="440" height="280"></canvas><p>截图 3</p><button onclick="download('s3','screenshot-3.png')">下载</button></div>
+</div>
+
+<div class="note">
+<strong>📌 使用方法：</strong><br>
+1. 点击上方按钮下载 PNG 文件<br>
+2. 把 <code>icon-*.png</code> 放到 <code>extension/assets/icons/</code> 目录<br>
+3. 把 <code>screenshot-*.png</code> 用于商店展示<br>
+4. 建议用实际使用截图替换商店展示图（当前是示例占位图）
+</div>
+
+<script>
+function drawIcon(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#1b5e20';
+  ctx.beginPath();
+  const r = w * 0.22;
+  ctx.moveTo(r, 0); ctx.lineTo(w - r, 0);
+  ctx.quadraticCurveTo(w, 0, w, r); ctx.lineTo(w, h - r);
+  ctx.quadraticCurveTo(w, h, w - r, h); ctx.lineTo(r, h);
+  ctx.quadraticCurveTo(0, h, 0, h - r); ctx.lineTo(0, r);
+  ctx.quadraticCurveTo(0, 0, r, 0);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold ' + (w * 0.5) + 'px -apple-system,BlinkMacSystemFont,sans-serif';
+  ctx.fillText('AS', w / 2, h / 2 + 1);
+}
+
+// ── Screenshot 1: 划词翻译 (webpage + bubble) ──
+function drawS1(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#f5f5f0'; ctx.fillRect(0, 0, w, h);
+  // Browser bar
+  ctx.fillStyle = '#e8e8e3'; ctx.fillRect(0, 0, w, 28);
+  ctx.fillStyle = '#ccc';
+  [16,30,44].forEach(x => { ctx.beginPath(); ctx.arc(x, 14, 5, 0, Math.PI*2); ctx.fill(); });
+  ctx.fillStyle = '#fff'; ctx.fillRect(60, 7, w-80, 14); ctx.fill();
+  ctx.fillStyle = '#999'; ctx.font = '9px sans-serif'; ctx.fillText('https://example.com/article', 68, 17);
+  // Article
+  ctx.fillStyle = '#333'; ctx.font = '13px sans-serif';
+  const lines = ['東京は日本の首都であり、世界で最も人口が多く経済的に発展した都市の一つです。','伝統と革新が共存するこの都市には、年間何百万人もの観光客が訪れます。','浅草寺や明治神宮などの歴史的建造物から、渋谷や新宿などの最先端の商業地区まで、'];
+  lines.forEach((l,i) => ctx.fillText(l, 24, 58 + i*22));
+  // Selection highlight
+  ctx.fillStyle = 'rgba(26,115,232,0.2)'; ctx.fillRect(24, 53, 370, 17);
+  // Bubble
+  ctx.fillStyle = '#fff'; ctx.shadowColor='rgba(0,0,0,0.15)'; ctx.shadowBlur=10;
+  ctx.beginPath(); ctx.roundRect(50, 120, 240, 90, 10); ctx.fill();
+  ctx.shadowColor='transparent'; ctx.shadowBlur=0;
+  ctx.fillStyle = '#333'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('東京都', 64, 142);
+  ctx.fillStyle = '#1b5e20'; ctx.font = '12px sans-serif'; ctx.fillText('东京都', 64, 162);
+  ctx.fillStyle = '#777'; ctx.font = '11px sans-serif'; ctx.fillText('東京(名詞) · 都(名詞)', 64, 180);
+  // Buttons
+  ctx.fillStyle = '#f0f0eb';
+  [64,102,140].forEach((x,i) => { ctx.beginPath(); ctx.roundRect(x, 188, 32, 22, 5); ctx.fill(); });
+  ctx.fillStyle = '#333'; ctx.font = '10px sans-serif';
+  ctx.fillText('💾', 71, 203); ctx.fillText('📌', 109, 203); ctx.fillText('🏷️', 147, 203);
+  // Title bar
+  ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, h-36, w, 36);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText('🔍 划词翻译 · 即时弹出', 24, h-12);
+  ctx.font = '11px sans-serif'; ctx.fillText('选中文本自动检测语言并翻译分析', 240, h-12);
+}
+
+// ── Screenshot 2: 语法分析 ──
+function drawS2(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#11111b'; ctx.fillRect(0, 0, w, h);
+  // Header
+  ctx.fillStyle = '#1e1e2e'; ctx.fillRect(0, 0, w, 42);
+  ctx.fillStyle = '#cdd6f4'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('📖 详细分析', 16, 28);
+  ctx.fillStyle = '#6c7086'; ctx.font = '10px sans-serif'; ctx.fillText('🇯🇵 日语 · 経済的に発展した都市', 16, 40);
+  // Translation
+  ctx.fillStyle = '#1e1e2e'; ctx.beginPath(); ctx.roundRect(12, 52, w-24, 44, 8); ctx.fill();
+  ctx.fillStyle = '#a6e3a1'; ctx.font = '11px sans-serif'; ctx.fillText('📝 翻译', 22, 69);
+  ctx.fillStyle = '#cdd6f4'; ctx.font = '13px sans-serif'; ctx.fillText('经济上发达的城市', 22, 87);
+  // Token table
+  ctx.fillStyle = '#1e1e2e'; ctx.beginPath(); ctx.roundRect(12, 104, w-24, 80, 8); ctx.fill();
+  ctx.fillStyle = '#89b4fa'; ctx.font = '11px sans-serif'; ctx.fillText('🔍 语法分析', 22, 121);
+  ctx.fillStyle = '#313244'; ctx.fillRect(16, 128, w-32, 16);
+  ctx.fillStyle = '#bac2de'; ctx.font = '10px sans-serif';
+  ctx.fillText('原形',22,139); ctx.fillText('词性',95,139); ctx.fillText('读音',165,139); ctx.fillText('辞书形',235,139);
+  ctx.fillStyle = '#cdd6f4'; ctx.font = '10px sans-serif';
+  ctx.fillText('経済',22,157); ctx.fillText('名詞',95,157); ctx.fillText('けいざい',165,157); ctx.fillText('経済',235,157);
+  ctx.fillText('的',22,173); ctx.fillText('接尾辞',95,173); ctx.fillText('てき',165,173); ctx.fillText('的',235,173);
+  // Grammar
+  ctx.fillStyle = '#1e1e2e'; ctx.beginPath(); ctx.roundRect(12, 192, w-24, 52, 8); ctx.fill();
+  ctx.fillStyle = '#f9e2af'; ctx.font = '11px sans-serif'; ctx.fillText('📚 语法点', 22, 209);
+  ctx.fillStyle = '#f9e2af'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('〜的（〜てき）', 22, 228);
+  ctx.fillStyle = '#a6e3a1'; ctx.font = '9px sans-serif'; ctx.fillText('N3', 128, 228);
+  ctx.fillStyle = '#bac2de'; ctx.font = '10px sans-serif'; ctx.fillText('表示"具有...性质的"，接在名词后构成形容动词', 22, 241);
+  // Title
+  ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, h-36, w, 36);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText('🧠 语法深度分析', 24, h-12);
+  ctx.font = '11px sans-serif'; ctx.fillText('分词 · 语法点 · 句子结构 · 近义词', 210, h-12);
+}
+
+// ── Screenshot 3: 笔记管理 + 导出 ──
+function drawS3(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = '#11111b'; ctx.fillRect(0, 0, w, h);
+  // Header
+  ctx.fillStyle = '#1e1e2e'; ctx.fillRect(0, 0, w, 42);
+  ctx.fillStyle = '#cdd6f4'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('📔 我的笔记', 16, 28);
+  // Note cards
+  const cards = [
+    {title:'🇯🇵 日语学习笔记', meta:'12个模块 · 6词汇 · 6句子', time:'1小时前', y:52},
+    {title:'🇰🇷 韩语日常对话', meta:'8个模块 · 3词汇 · 5句子', time:'3小时前', y:120},
+    {title:'🇬🇧 English Vocabulary', meta:'5个模块 · 5词汇', time:'刚刚更新', y:188}
+  ];
+  cards.forEach(c => {
+    ctx.fillStyle = '#1e1e2e'; ctx.beginPath(); ctx.roundRect(12, c.y, w-24, 58, 8); ctx.fill();
+    ctx.fillStyle = '#cdd6f4'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(c.title, 22, c.y+20);
+    ctx.fillStyle = '#6c7086'; ctx.font = '10px sans-serif'; ctx.fillText(c.meta+' · '+c.time, 22, c.y+36);
+    ctx.fillStyle = '#89b4fa'; ctx.font = '11px sans-serif'; ctx.fillText('✏️ 重命名', 22, c.y+50);
+    ctx.fillStyle = '#f38ba8'; ctx.fillText('🗑️ 删除', 100, c.y+50);
+  });
+  // Export picker overlay
+  ctx.fillStyle = '#1e1e2e'; ctx.shadowColor='rgba(0,0,0,0.3)'; ctx.shadowBlur=10;
+  ctx.beginPath(); ctx.roundRect(w-178, 86, 166, 128, 10); ctx.fill();
+  ctx.shadowColor='transparent'; ctx.shadowBlur=0;
+  ctx.fillStyle = '#a6e3a1'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('📥 导出格式', w-164, 106);
+  const fmts = ['📝 Word 文档    .doc','📄 PDF 文件      .pdf','📕 Markdown      .md','📃 纯文本          .txt'];
+  fmts.forEach((f,i) => {
+    ctx.fillStyle = i===1 ? '#313244' : 'transparent';
+    if (i===1) ctx.fillRect(w-170, 112+i*24, 150, 22);
+    ctx.fillStyle = i===1 ? '#cdd6f4' : '#bac2de';
+    ctx.fillText(f, w-164, 126+i*24);
+  });
+  // Title
+  ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, h-36, w, 36);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText('📔 笔记管理 · 多格式导出', 24, h-12);
+  ctx.font = '11px sans-serif'; ctx.fillText('Word / PDF / Markdown / TXT', 250, h-12);
+}
+
+// Generate icons
+[16,48,128].forEach(s => drawIcon(document.getElementById('c' + s)));
+// Generate screenshots
+drawS1(document.getElementById('s1'));
+drawS2(document.getElementById('s2'));
+drawS3(document.getElementById('s3'));
+
+function download(id, filename) {
+  const c = document.getElementById(id);
+  const a = document.createElement('a');
+  a.download = filename; a.href = c.toDataURL('image/png'); a.click();
+}
+function downloadAll() {
+  ['c16','c48','c128'].forEach(id => download(id, id==='c16'?'icon-16.png':id==='c48'?'icon-48.png':'icon-128.png'));
+}
+</script>
+</body>
+</html>

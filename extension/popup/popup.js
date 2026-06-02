@@ -8,7 +8,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnNew = document.getElementById('btn-new-session');
   const btnSettings = document.getElementById('btn-settings');
   const btnExport = document.getElementById('btn-export-selected');
+  const exportPicker = document.getElementById('export-picker');
   const btnDelete = document.getElementById('btn-delete-selected');
+  let exportOpen = false;
 
   let sessions = [];
   let selectedId = null;
@@ -43,9 +45,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             <span class="status-dot ${isActive ? 'active' : ''}"></span>
             <div class="info">
               <div class="title">${escapeHtml(s.title)}</div>
-              <div class="meta">${s.lang === 'ja' ? '🇯🇵' : '🇰🇷'} · ${summary.total}条 · ${date}</div>
+              <div class="meta">${{ja:'🇯🇵',ko:'🇰🇷',en:'🇬🇧'}[s.lang]||'📄'} · ${summary.total}条 · ${date}</div>
             </div>
-            <span class="lang-badge">${s.lang === 'ja' ? '🇯🇵' : '🇰🇷'}</span>
+            <span class="lang-badge">${{ja:'🇯🇵',ko:'🇰🇷',en:'🇬🇧'}[s.lang]||'📄'}</span>
           </div>
         `;
       }).join('');
@@ -105,14 +107,54 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadSessions();
   });
 
-  // Event: Export
-  btnExport.addEventListener('click', async () => {
+  // Event: Export — format picker
+  btnExport.addEventListener('click', async (e) => {
+    e.stopPropagation();
     if (!selectedId) return;
-    const response = await chrome.runtime.sendMessage({ type: 'EXPORT_MD', sessionId: selectedId });
-    if (response.error) {
-      alert(response.error);
-    } else {
-      alert('Markdown 文件已下载！');
+
+    if (exportOpen) {
+      exportPicker.style.display = 'none';
+      exportOpen = false;
+      return;
+    }
+
+    const formats = [
+      { fmt: 'doc', icon: '📝', label: 'Word 文档', ext: '.doc' },
+      { fmt: 'pdf', icon: '📄', label: 'PDF 文件', ext: '.pdf' },
+      { fmt: 'md',  icon: '📕', label: 'Markdown',  ext: '.md' },
+      { fmt: 'txt', icon: '📃', label: '纯文本',     ext: '.txt' }
+    ];
+
+    exportPicker.innerHTML = formats.map(f => `
+      <div class="picker-item" data-format="${f.fmt}" style="display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid #eee;">
+        <span style="font-size:16px;">${f.icon}</span>
+        <span>${f.label}</span>
+        <span style="color:#999;font-size:11px;margin-left:auto;">${f.ext}</span>
+      </div>
+    `).join('');
+
+    exportPicker.style.display = 'block';
+    exportOpen = true;
+
+    exportPicker.querySelectorAll('.picker-item').forEach(item => {
+      item.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        const fmt = item.dataset.format;
+        const response = await chrome.runtime.sendMessage({ type: 'EXPORT_SESSION', sessionId: selectedId, format: fmt });
+        if (response && response.error) {
+          alert('导出失败: ' + response.error);
+        }
+        exportPicker.style.display = 'none';
+        exportOpen = false;
+      });
+    });
+  });
+
+  // Close picker on outside click
+  document.addEventListener('click', () => {
+    if (exportOpen) {
+      exportPicker.style.display = 'none';
+      exportOpen = false;
     }
   });
 

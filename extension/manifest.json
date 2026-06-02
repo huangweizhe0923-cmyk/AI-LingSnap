@@ -1,18 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "LingNote",
-  "version": "0.1.0",
-  "description": "日语/韩语网页划词翻译、语法分析、笔记整理",
+  "name": "AI LingSnap",
+  "version": "1.0.0",
+  "author": "THATGUY",
+  "description": "日/韩/英语划词翻译、语法分析、笔记整理",
   "permissions": [
     "storage",
     "activeTab",
-    "identity",
+    "scripting",
     "tts",
     "downloads",
     "contextMenus"
-  ],
-  "host_permissions": [
-    "https://*.lingnote.workers.dev/*"
   ],
   "background": {
     "service_worker": "background/service-worker.js"
@@ -22,7 +20,6 @@
       "matches": ["<all_urls>"],
       "js": [
         "lib/lang-detect.js",
-        "lib/theme.js",
         "lib/note-engine.js",
         "content/bubble.js",
         "content/sidebar.js",
@@ -30,13 +27,13 @@
       ]
     }
   ],
-  "action": {
-    "default_popup": "popup/popup.html",
-    "default_title": "LingNote"
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
   },
-  "options_page": "options/options.html",
-  "oauth2": {
-    "client_id": "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
-    "scopes": ["openid", "email", "profile"]
-  }
+  "action": {
+    "default_title": "AI LingSnap — 划词翻译学习助手"
+  },
+  "options_page": "options/options.html"
 }

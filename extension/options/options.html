@@ -2,101 +2,137 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>LingNote 设置</title>
+  <title>AI LingSnap 设置</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <div id="app">
     <header>
-      <h1>⚙️ LingNote 设置</h1>
+      <h1>⚙️ AI LingSnap 设置</h1>
     </header>
 
     <nav class="tabs">
-      <button class="tab active" data-tab="account">🔑 账号</button>
-      <button class="tab" data-tab="voice">🎤 语音</button>
-      <button class="tab" data-tab="appearance">🎨 外观</button>
-      <button class="tab" data-tab="member">💎 会员</button>
+      <button class="tab active" data-tab="api">🤖 API 配置</button>
+      <button class="tab" data-tab="theme">🎨 主题</button>
+      <button class="tab" data-tab="about">ℹ️ 关于</button>
     </nav>
 
     <div class="tab-content">
-      <!-- Account Tab -->
-      <div id="tab-account" class="tab-panel active">
+      <!-- ═══════════ Tab 1: API 配置 ═══════════ -->
+      <div id="tab-api" class="tab-panel active">
         <section>
-          <h2>Google 账号</h2>
-          <div id="auth-status">
-            <button id="btn-login" class="btn">使用 Google 账号登录</button>
+          <h2>API 提供商</h2>
+          <p class="hint">AI LingSnap 兼容所有 OpenAI 格式的 API</p>
+          <select id="api-provider-select"></select>
+          <div id="api-provider-info" class="hint" style="margin-top:6px;"></div>
+        </section>
+        <section id="custom-section" style="display:none;">
+          <h2>自定义端点</h2>
+          <div class="input-group" style="margin-bottom:6px;">
+            <input type="text" id="custom-endpoint" placeholder="API 端点地址，如 https://api.example.com/v1/chat/completions">
           </div>
+          <input type="text" id="custom-model" placeholder="模型名称，如 gpt-4o-mini" style="width:100%;box-sizing:border-box;">
         </section>
         <section>
-          <h2>Gemini API Key</h2>
-          <p class="hint">免费获取：<a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a></p>
+          <h2>API Key</h2>
           <div class="input-group">
-            <input type="password" id="api-key-input" placeholder="输入你的 Gemini API Key...">
+            <input type="password" id="api-key-input" placeholder="输入你的 API Key...">
             <button id="btn-save-key" class="btn primary">保存</button>
           </div>
+          <div id="api-status" class="hint" style="margin-top:6px;"></div>
         </section>
         <section>
-          <h2>今日用量</h2>
-          <div id="usage-bar">
-            <div class="usage-fill"></div>
-          </div>
-          <p id="usage-text" class="hint">加载中...</p>
-        </section>
-      </div>
-
-      <!-- Voice Tab -->
-      <div id="tab-voice" class="tab-panel">
-        <section>
-          <h2>语速</h2>
-          <input type="range" id="tts-rate" min="0.5" max="2.0" step="0.1" value="1.0">
-          <span id="tts-rate-value">1.0x</span>
-        </section>
-        <section>
-          <h2>音调</h2>
-          <input type="range" id="tts-pitch" min="0.5" max="2.0" step="0.1" value="1.0">
-          <span id="tts-pitch-value">1.0</span>
-        </section>
-        <button id="btn-test-tts" class="btn">🔊 测试发音</button>
-      </div>
-
-      <!-- Appearance Tab -->
-      <div id="tab-appearance" class="tab-panel">
-        <section>
-          <h2>主题</h2>
-          <select id="theme-select">
-            <option value="system">跟随系统</option>
-            <option value="light">亮色</option>
-            <option value="dark">暗色</option>
-          </select>
-        </section>
-      </div>
-
-      <!-- Member Tab -->
-      <div id="tab-member" class="tab-panel">
-        <div id="member-status">
-          <div class="plan-card current">
-            <h3>🆓 免费版</h3>
-            <p>正在使用</p>
-          </div>
-        </div>
-        <section>
-          <h2>功能对比</h2>
-          <table class="feature-table">
-            <tr><td>划词翻译</td><td>✅</td><td>✅</td></tr>
-            <tr><td>基础词性标注</td><td>✅</td><td>✅</td></tr>
-            <tr><td>TTS发音</td><td>✅</td><td>✅</td></tr>
-            <tr><td>笔记管理</td><td>✅</td><td>✅</td></tr>
-            <tr><td>深度语法分析</td><td>❌</td><td>✅</td></tr>
-            <tr><td>语法点详解(JLPT)</td><td>❌</td><td>✅</td></tr>
-            <tr><td>句子结构树</td><td>❌</td><td>✅</td></tr>
-            <tr><td>相似语法对比</td><td>❌</td><td>✅</td></tr>
-            <tr><td>Markdown导出</td><td>❌</td><td>✅</td></tr>
+          <h2>推荐 API 服务</h2>
+          <table class="api-guide-table">
+            <tr><th>服务</th><th>免费额度</th><th>获取 Key</th></tr>
+            <tr><td>DeepSeek</td><td>500 万 tokens</td><td><a href="https://platform.deepseek.com/api_keys" target="_blank">注册 →</a></td></tr>
+            <tr><td>硅基流动</td><td>2000 万 tokens</td><td><a href="https://cloud.siliconflow.cn/account/ak" target="_blank">注册 →</a></td></tr>
+            <tr><td>Groq</td><td>免费极速</td><td><a href="https://console.groq.com/keys" target="_blank">注册 →</a></td></tr>
+            <tr><td>OpenAI</td><td>付费</td><td><a href="https://platform.openai.com/api-keys" target="_blank">获取 →</a></td></tr>
+            <tr><td colspan="3" style="color:#999;font-size:11px;">以上全部兼容，任选其一填入 Key 即可。也可选择「自定义」接入任意兼容 API。</td></tr>
           </table>
         </section>
-        <button id="btn-upgrade" class="btn primary" style="width:100%;">💎 升级 Pro — ¥19/月</button>
+        <section>
+          <h2>缓存管理</h2>
+          <p class="hint" id="cache-stats">加载中...</p>
+          <button id="btn-clear-cache" class="btn" style="margin-top:8px;">🗑️ 清除缓存</button>
+        </section>
+      </div>
+
+      <!-- ═══════════ Tab 2: 主题 ═══════════ -->
+      <div id="tab-theme" class="tab-panel">
+        <section>
+          <h2>主题模式</h2>
+          <p class="hint">气泡和侧边栏的外观风格</p>
+          <select id="theme-select">
+            <option value="system">🖥️ 跟随系统</option>
+            <option value="light">☀️ 亮色模式</option>
+            <option value="dark">🌙 暗色模式</option>
+          </select>
+        </section>
+        <section>
+          <h2>TTS 语音设置</h2>
+          <div class="setting-row">
+            <span class="setting-label">语速</span>
+            <input type="range" id="tts-rate" min="0.5" max="2.0" step="0.1" value="1.0">
+            <span id="tts-rate-value" class="setting-val">1.0x</span>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">音调</span>
+            <input type="range" id="tts-pitch" min="0.5" max="2.0" step="0.1" value="1.0">
+            <span id="tts-pitch-value" class="setting-val">1.0</span>
+          </div>
+          <button id="btn-test-tts" class="btn" style="margin-top:10px;">🔊 测试发音</button>
+        </section>
+      </div>
+
+      <!-- ═══════════ Tab 3: 关于 ═══════════ -->
+      <div id="tab-about" class="tab-panel">
+        <section style="text-align:center;padding:28px 16px;">
+          <div style="font-size:48px;margin-bottom:12px;">📄</div>
+          <h2 style="font-size:20px;margin-bottom:4px;">AI LingSnap</h2>
+          <p class="hint" style="margin-bottom:2px;">版本 1.0.0</p>
+          <p class="hint" style="margin-bottom:16px;font-size:10px;">更新于 2026-06-02</p>
+          <p class="hint" style="line-height:1.8;">
+            方便通过网页阅读学习的AI插件<br>
+            阅读标注 · 划词翻译 · 语法分析 · 笔记生成<br>
+            支持 DeepSeek、OpenAI、Groq 等多种 AI 后端
+          </p>
+        </section>
+        <section style="text-align:center;">
+          <p style="font-size:13px;color:#555;margin-bottom:4px;">
+            Built by <strong>THATGUY</strong>
+          </p>
+          <p class="hint">2026 · 自由使用</p>
+        </section>
+        <section>
+          <h2>技术栈</h2>
+          <div class="tech-stack">
+            <span>Chrome Extension MV3</span>
+            <span>DeepSeek / OpenAI API</span>
+            <span>Shadow DOM</span>
+            <span>chrome.storage.local</span>
+            <span>chrome.tts</span>
+            <span>chrome.downloads</span>
+          </div>
+        </section>
+        <section>
+          <h2>功能特性</h2>
+          <table class="api-guide-table">
+            <tr><td>🔍 划词翻译</td><td>日/韩/英 → 简体中文</td></tr>
+            <tr><td>🧠 语法分析</td><td>分词 · 语法点 · 句子结构 · 近义词</td></tr>
+            <tr><td>🔊 TTS 发音</td><td>日语 · 韩语 · 英语原生语音</td></tr>
+            <tr><td>📔 笔记管理</td><td>保存 · 搜索 · 排序 · 备注</td></tr>
+            <tr><td>🏷️ 荧光笔标注</td><td>6 色 · 可调透明度 · 精确取消</td></tr>
+            <tr><td>📥 多格式导出</td><td>Word · PDF · Markdown · TXT</td></tr>
+            <tr><td>⚡ 本地缓存</td><td>重复文本秒出 · 离线可用</td></tr>
+            <tr><td>🔌 多 API 支持</td><td>DeepSeek · 硅基流动 · Groq · OpenAI · 自定义</td></tr>
+          </table>
+        </section>
       </div>
     </div>
   </div>
+  <div style="text-align:center;font-size:10px;color:#bbb;padding:16px 0 8px;">built by THATGUY</div>
   <script src="options.js"></script>
 </body>
 </html>

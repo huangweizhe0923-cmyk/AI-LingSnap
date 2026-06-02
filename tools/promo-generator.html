@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AI LingSnap 宣传图生成器</title>
+<style>
+  body { font-family: sans-serif; max-width: 700px; margin: 30px auto; padding: 20px; background: #fafaf7; }
+  h1 { color: #1b5e20; }
+  .preview { margin: 16px 0; }
+  button { padding: 10px 24px; font-size: 14px; background: #1b5e20; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+  button:hover { opacity: 0.85; }
+  canvas { max-width: 100%; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+  .note { background: #fff3cd; padding: 12px; border-radius: 8px; font-size: 13px; line-height: 1.6; margin: 16px 0; }
+</style>
+</head>
+<body>
+<h1>AI LingSnap — 宣传图生成器</h1>
+<p>1280×800 商店宣传图</p>
+
+<div class="preview">
+  <canvas id="promo" width="1280" height="800"></canvas>
+</div>
+
+<button onclick="download()">📥 下载宣传图 (1280×800)</button>
+
+<div class="note">
+<strong>📌 使用方法：</strong><br>
+1. 点击上方按钮下载 <code>promo-1280x800.png</code><br>
+2. 上传到 Chrome Web Store 的「宣传图」栏位<br>
+3. 文件符合商店要求的 1280×800 尺寸
+</div>
+
+<script>
+const canvas = document.getElementById('promo');
+const ctx = canvas.getContext('2d');
+const W = 1280, H = 800;
+
+// ── Background gradient ──
+const bg = ctx.createLinearGradient(0, 0, 0, H);
+bg.addColorStop(0, '#0d2818');
+bg.addColorStop(0.4, '#122e1e');
+bg.addColorStop(1, '#1a3a28');
+ctx.fillStyle = bg;
+ctx.fillRect(0, 0, W, H);
+
+// ── Subtle pattern dots ──
+ctx.fillStyle = 'rgba(255,255,255,0.015)';
+for (let i = 0; i < 60; i++) {
+  const x = Math.random() * W, y = Math.random() * H;
+  ctx.beginPath(); ctx.arc(x, y, Math.random() * 3 + 1, 0, Math.PI * 2); ctx.fill();
+}
+
+// ── Left side: product info ──
+// Logo area
+ctx.fillStyle = '#1b5e20';
+ctx.beginPath();
+ctx.roundRect(60, 80, 100, 100, 22);
+ctx.fill();
+ctx.fillStyle = '#fff';
+ctx.font = 'bold 48px -apple-system,BlinkMacSystemFont,sans-serif';
+ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+ctx.fillText('AS', 110, 130);
+
+// Name
+ctx.fillStyle = '#fff';
+ctx.font = 'bold 56px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+ctx.textAlign = 'left';
+ctx.fillText('AI LingSnap', 188, 118);
+
+// Tagline
+ctx.fillStyle = '#a5d6a7';
+ctx.font = '20px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+ctx.fillText('网页阅读 · AI 语言学习助手', 192, 158);
+
+// Feature list
+ctx.fillStyle = '#fff';
+ctx.font = '18px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+const features = [
+  '🔍  划词翻译 — 选中即翻，日/韩/英 → 简体中文',
+  '🧠  语法分析 — AI 深度解析词汇、语法、句子结构',
+  '🔊  TTS 发音 — 原生语音朗读',
+  '📔  智能笔记 — 一键保存，分类管理',
+  '🏷️  荧光标注 — 6 色标记，重点一目了然',
+  '📥  多格式导出 — Word · PDF · Markdown · TXT',
+  '⚡  本地缓存 — 重复文本秒出，离线可用',
+];
+features.forEach((f, i) => {
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.font = '17px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(f, 80, 228 + i * 42);
+  // Dot
+  ctx.fillStyle = '#4caf50';
+  ctx.beginPath(); ctx.arc(66, 222 + i * 42, 4, 0, Math.PI * 2); ctx.fill();
+});
+
+// ── Right side: mockup ──
+// Webpage card
+ctx.fillStyle = '#2d2d2d';
+ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 24;
+ctx.beginPath(); ctx.roundRect(680, 72, 540, 340, 14); ctx.fill();
+ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+
+// Browser bar
+ctx.fillStyle = '#3c3c3c';
+ctx.fillRect(680, 72, 540, 32);
+ctx.fillStyle = '#ff5f57'; ctx.beginPath(); ctx.arc(698, 88, 6, 0, Math.PI*2); ctx.fill();
+ctx.fillStyle = '#ffbd2e'; ctx.beginPath(); ctx.arc(716, 88, 6, 0, Math.PI*2); ctx.fill();
+ctx.fillStyle = '#28ca41'; ctx.beginPath(); ctx.arc(734, 88, 6, 0, Math.PI*2); ctx.fill();
+ctx.fillStyle = '#555';
+ctx.fillRect(760, 82, 200, 12); ctx.fill();
+
+// Article lines
+ctx.fillStyle = '#ddd';
+ctx.font = '14px sans-serif';
+['東京は日本の首都であり、世界で最も人口が多く経済的に', '発展した都市の一つです。伝統と革新が共存するこの都市', 'には、年間何百万人もの観光客が訪れます。'].forEach((l, i) => {
+  ctx.fillText(l, 700, 132 + i * 24);
+});
+
+// Selection highlight
+ctx.fillStyle = 'rgba(66,133,244,0.25)';
+ctx.fillRect(700, 121, 280, 19);
+
+// Floating bubble
+ctx.fillStyle = '#fff';
+ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 14;
+ctx.beginPath(); ctx.roundRect(730, 170, 280, 120, 12); ctx.fill();
+ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+ctx.fillStyle = '#333';
+ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'left';
+ctx.fillText('東京都', 750, 200);
+ctx.fillStyle = '#1b5e20';
+ctx.font = '15px sans-serif';
+ctx.fillText('东京都', 750, 225);
+ctx.fillStyle = '#888';
+ctx.font = '13px sans-serif';
+ctx.fillText('東京(名詞) · 都(名詞)', 750, 248);
+// Buttons
+ctx.fillStyle = '#f0f0eb';
+[750,794,838].forEach((x, j) => {
+  ctx.beginPath(); ctx.roundRect(x, 260, 38, 22, 6); ctx.fill();
+});
+ctx.fillStyle = '#333';
+ctx.font = '12px sans-serif';
+ctx.fillText('💾', 758, 275); ctx.fillText('📌', 802, 275); ctx.fillText('🏷️', 846, 275);
+
+// ── Sidebar mockup (bottom right) ──
+ctx.fillStyle = '#1a1a2e';
+ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 18;
+ctx.beginPath(); ctx.roundRect(680, 430, 540, 310, 14); ctx.fill();
+ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+
+// Sidebar header
+ctx.fillStyle = '#252540';
+ctx.fillRect(680, 430, 540, 40);
+ctx.fillStyle = '#fff';
+ctx.font = 'bold 16px sans-serif';
+ctx.fillText('📔 我的笔记', 698, 456);
+
+// Note cards
+const scards = [
+  {t:'🇯🇵 日语学习笔记', m:'12模块 · 6词汇 · 6句子 · 1小时前', y:484},
+  {t:'🇰🇷 韩语日常对话', m:'8模块 · 3词汇 · 5句子 · 3小时前', y:546},
+  {t:'🇬🇧 English Vocabulary', m:'5模块 · 5词汇 · 刚刚更新', y:608},
+];
+scards.forEach(c => {
+  ctx.fillStyle = '#252540';
+  ctx.beginPath(); ctx.roundRect(696, c.y, 508, 52, 8); ctx.fill();
+  ctx.fillStyle = '#ddd';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillText(c.t, 710, c.y + 22);
+  ctx.fillStyle = '#888';
+  ctx.font = '12px sans-serif';
+  ctx.fillText(c.m, 710, c.y + 42);
+});
+
+// Bottom bar with export icon
+ctx.fillStyle = '#252540';
+ctx.fillRect(680, 700, 540, 40);
+ctx.fillStyle = '#a5d6a7';
+ctx.font = '14px sans-serif';
+ctx.fillText('📥 导出: Word · PDF · Markdown · TXT', 698, 724);
+
+// ── API badge (bottom left) ──
+ctx.fillStyle = 'rgba(255,255,255,0.06)';
+ctx.beginPath(); ctx.roundRect(60, 600, 560, 60, 10); ctx.fill();
+ctx.fillStyle = 'rgba(255,255,255,0.5)';
+ctx.font = '14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+ctx.fillText('支持 DeepSeek · 硅基流动 · Groq · OpenAI · 自定义 API', 80, 638);
+
+// ── Built by badge ──
+ctx.fillStyle = 'rgba(255,255,255,0.2)';
+ctx.font = '13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+ctx.fillText('built by THATGUY', 60, 760);
+
+function download() {
+  const a = document.createElement('a');
+  a.download = 'promo-1280x800.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+</script>
+</body>
+</html>

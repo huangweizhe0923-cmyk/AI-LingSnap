@@ -1,13 +1,27 @@
 // service-worker.js — Background Service Worker
+// AI LingSnap — built by THATGUY
 'use strict';
 
 console.log('[LingNote] SW starting...');
+
+// ── Toolbar Icon Click → Open Sidebar ──
+chrome.action.onClicked.addListener((tab) => {
+  chrome.tabs.sendMessage(tab.id, { type: 'SHOW_SESSION_LIST' }).catch(() => {
+    // Content script not injected yet — inject it
+    chrome.scripting.executeScript({ target: { tabId: tab.id }, files: [
+      'lib/lang-detect.js', 'lib/note-engine.js',
+      'content/bubble.js', 'content/sidebar.js', 'content/content.js'
+    ] }).then(() => {
+      chrome.tabs.sendMessage(tab.id, { type: 'SHOW_SESSION_LIST' }).catch(() => {});
+    }).catch(() => {});
+  });
+});
 
 // ── Context Menu (re-create on every SW start, remove dupes first) ──
 chrome.contextMenus.removeAll(() => {
   chrome.contextMenus.create({
     id: 'open-sidebar',
-    title: '📄 打开 LingNote 笔记侧边栏',
+    title: '📄 打开 AI LingSnap 笔记侧边栏',
     contexts: ['page']
   });
 });
@@ -23,10 +37,9 @@ try {
   importScripts(
     '../lib/storage.js',
     '../lib/note-engine.js',
-    '../lib/api.js',
     '../lib/tts.js',
-    '../lib/md-exporter.js',
-    '../lib/theme.js'
+    '../lib/ai-manager.js',
+    '../lib/exporter.js'
   );
   console.log('[LingNote] SW libs loaded OK');
 } catch(e) {
@@ -50,11 +63,12 @@ async function handleMessage(message, sender) {
     // ── ANALYZE: Translate + grammar analysis ──
     case 'ANALYZE': {
       const { text, lang } = message;
-      // TODO: Switch to real API when Worker is deployed:
-      // let isPro = false;
-      // try { const status = await API.getUserStatus(); isPro = status.isPro; } catch (e) {}
-      // return await API.analyze({ text, lang, isPro });
-      return mockAnalyze(text, lang);
+      try {
+        return await AIManager.analyze({ text, lang });
+      } catch (err) {
+        console.error('[LingNote] AI analyze failed:', err.message);
+        return { error: err.message };
+      }
     }
 
     // ── SPEAK: TTS ──
@@ -162,38 +176,24 @@ async function handleMessage(message, sender) {
       return { ok: true };
     }
 
-    // ── EXPORT_MD: Export session as Markdown ──
+    // ── EXPORT_SESSION: Export session in specified format (md/txt/doc/pdf) ──
+    case 'EXPORT_SESSION': {
+      const { sessionId, format } = message;
+      let sessions = await Storage.getSessions();
+      let session = sessions.find(s => s.id === sessionId);
+      if (!session) return { error: 'Session not found' };
+
+      return await Exporter.download(session, format || 'md');
+    }
+
+    // ── EXPORT_MD: Legacy alias ──
     case 'EXPORT_MD': {
       const { sessionId } = message;
       let sessions = await Storage.getSessions();
       let session = sessions.find(s => s.id === sessionId);
       if (!session) return { error: 'Session not found' };
 
-      let isPro = false;
-      try {
-        const status = await API.getUserStatus();
-        isPro = status.isPro;
-      } catch (e) { /* offline */ }
-
-      if (!isPro) {
-        return { error: 'Markdown 导出是 Pro 功能，请升级。' };
-      }
-
-      await MDExporter.download(session);
-      return { ok: true };
-    }
-
-    // ── TOGGLE_THEME ──
-    case 'TOGGLE_THEME': {
-      const newTheme = await Theme.toggle();
-      const tabs = await chrome.tabs.query({});
-      for (const tab of tabs) {
-        chrome.tabs.sendMessage(tab.id, {
-          type: 'THEME_CHANGED',
-          theme: newTheme
-        }).catch(() => {});
-      }
-      return { theme: newTheme };
+      return await Exporter.download(session, 'md');
     }
 
     // ── GET_SESSIONS: Return all sessions ──
@@ -228,17 +228,17 @@ async function handleMessage(message, sender) {
       return { ok: true };
     }
 
-    // ── OPEN_SIDEBAR: Open sidebar for current session ──
+    // ── OPEN_OPTIONS: Open settings page ──
+    case 'OPEN_OPTIONS': {
+      chrome.runtime.openOptionsPage();
+      return { ok: true };
+    }
+
+    // ── OPEN_SIDEBAR: Open sidebar session list ──
     case 'OPEN_SIDEBAR': {
-      let sessionId = await Storage.getCurrentSessionId();
-      let sessions = await Storage.getSessions();
-      let session = sessions.find(s => s.id === sessionId);
-      if (session) {
-        chrome.tabs.sendMessage(sender.tab.id, {
-          type: 'SHOW_SIDEBAR',
-          session
-        }).catch(() => {});
-      }
+      chrome.tabs.sendMessage(sender.tab.id, {
+        type: 'SHOW_SESSION_LIST'
+      }).catch(() => {});
       return { ok: true };
     }
 
@@ -261,26 +261,19 @@ async function handleMessage(message, sender) {
       return { ok: true };
     }
 
+    // ── CACHE_STATS: Return cache count ──
+    case 'CACHE_STATS': {
+      return await AIManager.getCacheStats();
+    }
+
+    // ── CACHE_CLEAR: Clear all cached analysis ──
+    case 'CACHE_CLEAR': {
+      await AIManager.clearCache();
+      return { ok: true };
+    }
+
     default:
       return { error: `Unknown message type: ${message.type}` };
   }
 }
 
-// ── Development Mock (remove before production) ──
-/*
- * When the Cloudflare Worker is not deployed yet, uncomment this block
- * and replace the ANALYZE case with: return mockAnalyze(text, lang);
- */
-async function mockAnalyze(text, lang) {
-  // Simulate API delay
-  await new Promise(r => setTimeout(r, 500));
-  return {
-    translation: `[Mock翻译] ${text}`,
-    tokens: text.split('').length > 3
-      ? [{ text, pos: '名詞', reading: '' }]
-      : [{ text, pos: '未知', reading: '' }],
-    grammarPoints: [],
-    isPro: false,
-    usage: { current: 0, limit: 1500 }
-  };
-}

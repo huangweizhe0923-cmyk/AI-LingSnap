@@ -93,14 +93,4 @@ const Storage = {
     return this.setSync({ settings });
   },
 
-  /** Get API key */
-  async getApiKey() {
-    const data = await this.get('geminiApiKey');
-    return data.geminiApiKey || '';
-  },
-
-  /** Save API key */
-  async setApiKey(key) {
-    return this.set({ geminiApiKey: key });
-  }
 };

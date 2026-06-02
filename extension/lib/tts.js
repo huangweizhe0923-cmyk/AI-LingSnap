@@ -5,7 +5,7 @@ const TTS = {
   /**
    * Speak text in the given language
    * @param {string} text - Text to speak
-   * @param {'ja'|'ko'} lang - Language code
+   * @param {'ja'|'ko'|'en'} lang - Language code
    * @param {object} [options] - Optional TTS settings
    */
   async speak(text, lang, options = {}) {
@@ -13,7 +13,8 @@ const TTS = {
     chrome.tts.stop();
 
     const settings = await Storage.getSettings();
-    const langCode = lang === 'ja' ? 'ja-JP' : 'ko-KR';
+    const langMap = { ja: 'ja-JP', ko: 'ko-KR', en: 'en-US' };
+    const langCode = langMap[lang] || 'ja-JP';
 
     return new Promise((resolve, reject) => {
       chrome.tts.speak(text, {
