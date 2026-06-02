@@ -32,19 +32,9 @@
   ],
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "LingNote",
-    "default_icon": {
-      "16": "assets/icons/icon16.png",
-      "48": "assets/icons/icon48.png",
-      "128": "assets/icons/icon128.png"
-    }
+    "default_title": "LingNote"
   },
   "options_page": "options/options.html",
-  "icons": {
-    "16": "assets/icons/icon16.png",
-    "48": "assets/icons/icon48.png",
-    "128": "assets/icons/icon128.png"
-  },
   "oauth2": {
     "client_id": "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
     "scopes": ["openid", "email", "profile"]
