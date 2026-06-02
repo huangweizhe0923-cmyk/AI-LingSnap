@@ -36,32 +36,37 @@
       // Request analysis from Service Worker
       pendingRequest = text;
       console.log('[LingNote] CS sending ANALYZE:', text, 'lang:', lang, 'extId:', chrome.runtime.id);
-      chrome.runtime.sendMessage({
-        type: 'ANALYZE',
-        text,
-        lang
-      }, (response) => {
-        console.log('[LingNote] CS got response:', response, 'lastError:', chrome.runtime.lastError);
-        // Only show result if user hasn't selected something else
-        if (pendingRequest !== text) return;
+      try {
+        chrome.runtime.sendMessage({
+          type: 'ANALYZE',
+          text,
+          lang
+        }, (response) => {
+          console.log('[LingNote] CS got response:', response, 'lastError:', chrome.runtime.lastError);
+          // Only show result if user hasn't selected something else
+          if (pendingRequest !== text) return;
 
-        if (chrome.runtime.lastError) {
-          console.error('[LingNote] SW error:', chrome.runtime.lastError.message);
-          Bubble.showError('Service Worker 未响应，请刷新扩展');
-          return;
-        }
-        if (!response) {
-          Bubble.showError('未收到响应');
-          return;
-        }
-        if (response.error) {
-          Bubble.showError(response.error);
-          return;
-        }
-        response.text = text;
-        response.lang = lang;
-        Bubble.showResult(response);
-      });
+          if (chrome.runtime.lastError) {
+            console.error('[LingNote] SW error:', chrome.runtime.lastError.message);
+            Bubble.showError('Service Worker 未响应，请刷新扩展');
+            return;
+          }
+          if (!response) {
+            Bubble.showError('未收到响应');
+            return;
+          }
+          if (response.error) {
+            Bubble.showError(response.error);
+            return;
+          }
+          response.text = text;
+          response.lang = lang;
+          Bubble.showResult(response);
+        });
+      } catch (err) {
+        console.error('[LingNote] sendMessage failed:', err.message);
+        Bubble.showError('扩展已更新，请刷新网页（F5）后重试');
+      }
     }, 10);
   });
 
