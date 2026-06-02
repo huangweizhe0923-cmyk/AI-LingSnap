@@ -226,3 +226,22 @@ async function handleMessage(message, sender) {
       return { error: `Unknown message type: ${message.type}` };
   }
 }
+
+// ── Development Mock (remove before production) ──
+/*
+ * When the Cloudflare Worker is not deployed yet, uncomment this block
+ * and replace the ANALYZE case with: return mockAnalyze(text, lang);
+ */
+async function mockAnalyze(text, lang) {
+  // Simulate API delay
+  await new Promise(r => setTimeout(r, 500));
+  return {
+    translation: `[Mock翻译] ${text}`,
+    tokens: text.split('').length > 3
+      ? [{ text, pos: '名詞', reading: '' }]
+      : [{ text, pos: '未知', reading: '' }],
+    grammarPoints: [],
+    isPro: false,
+    usage: { current: 0, limit: 1500 }
+  };
+}
