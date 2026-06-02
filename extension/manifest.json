@@ -20,8 +20,14 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content/content.js"],
-      "css": []
+      "js": [
+        "lib/lang-detect.js",
+        "lib/theme.js",
+        "lib/note-engine.js",
+        "content/bubble.js",
+        "content/sidebar.js",
+        "content/content.js"
+      ]
     }
   ],
   "action": {
