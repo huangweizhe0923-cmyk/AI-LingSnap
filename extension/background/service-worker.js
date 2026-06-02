@@ -64,12 +64,13 @@ async function handleMessage(message, sender) {
       return { ok: true };
     }
 
-    // ── SAVE_MODULE: Add to current session ──
+    // ── SAVE_MODULE: Add to specified or current session ──
     case 'SAVE_MODULE': {
-      const { data } = message;
-      let sessionId = await Storage.getCurrentSessionId();
+      const { data, sessionId: targetId } = message;
       let sessions = await Storage.getSessions();
 
+      // Use specified sessionId, or current session, or create new
+      let sessionId = targetId || await Storage.getCurrentSessionId();
       let session = sessions.find(s => s.id === sessionId);
       if (!session) {
         session = NoteEngine.createSession(
@@ -78,8 +79,8 @@ async function handleMessage(message, sender) {
           sender.url || ''
         );
         sessions.push(session);
-        await Storage.setCurrentSessionId(session.id);
       }
+      await Storage.setCurrentSessionId(session.id);
 
       // Add module based on type
       if (data.tokens && data.tokens.length > 3) {

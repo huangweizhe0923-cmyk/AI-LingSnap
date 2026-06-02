@@ -87,15 +87,22 @@ const Sidebar = {
   },
 
   /** Show the sidebar with session data */
-  show(session) {
+  async show(session) {
     this.ensureHost();
     this.session = session;
     this.shadow.innerHTML = '';
     this.shadow.appendChild(this.injectStyles(true));
 
+    // Load all sessions for the switcher dropdown
+    let allSessions = [];
+    try {
+      const res = await new Promise(r => chrome.runtime.sendMessage({ type: 'GET_SESSIONS' }, r));
+      allSessions = (res && res.sessions) || [];
+    } catch (e) {}
+
     const sidebar = document.createElement('div');
     sidebar.className = 'sidebar';
-    sidebar.innerHTML = this.renderSidebar(session);
+    sidebar.innerHTML = this.renderSidebar(session, allSessions);
 
     this.shadow.appendChild(sidebar);
     this.host.style.display = 'block';
@@ -107,15 +114,29 @@ const Sidebar = {
   },
 
   /** Render full sidebar HTML */
-  renderSidebar(session) {
+  renderSidebar(session, allSessions) {
     const summary = NoteEngine.getSummary(session);
     const cards = session.modules.map(m => this.renderCard(m)).join('');
+    allSessions = allSessions || [];
+
+    // Session switcher dropdown options
+    const sessionOptions = allSessions.map(s => {
+      const sel = s.id === session.id ? ' selected' : '';
+      return `<option value="${s.id}"${sel}>${s.lang==='ja'?'🇯🇵':'🇰🇷'} ${this.escapeHtml(s.title)} (${s.modules.length}条)</option>`;
+    }).join('');
+
+    const dropdownHtml = allSessions.length > 1 ? `
+      <select id="ln-session-switcher" style="width:100%;margin-top:6px;padding:4px;font-size:11px;background:${this.isDark()?'#313244':'#fff'};color:inherit;border:1px solid ${this.isDark()?'#45475a':'#ddd'};border-radius:4px;">
+        ${sessionOptions}
+      </select>
+    ` : '';
 
     return `
       <div class="sidebar-header">
-        <div>
+        <div style="flex:1;min-width:0;">
           <div class="sidebar-title">📄 ${this.escapeHtml(session.title)}</div>
           <div class="sidebar-subtitle">${summary.total}个模块 · ${new Date(session.updatedAt).toLocaleTimeString()}</div>
+          ${dropdownHtml}
         </div>
         <div style="display:flex;gap:8px;">
           <span id="ln-sidebar-close" style="cursor:pointer;">◀</span>
@@ -170,6 +191,19 @@ const Sidebar = {
   /** Bind event listeners */
   bindEvents(container, session) {
     container.querySelector('#ln-sidebar-close').addEventListener('click', () => this.hide());
+
+    // Session switcher dropdown
+    const switcher = container.querySelector('#ln-session-switcher');
+    if (switcher) {
+      switcher.addEventListener('change', (e) => {
+        const newId = e.target.value;
+        chrome.runtime.sendMessage({ type: 'GET_SESSIONS' }, (res) => {
+          const sessions = (res && res.sessions) || [];
+          const newSession = sessions.find(s => s.id === newId);
+          if (newSession) this.refresh(newSession);
+        });
+      });
+    }
 
     container.querySelectorAll('.ln-speak-module').forEach(btn => {
       btn.addEventListener('click', (e) => {

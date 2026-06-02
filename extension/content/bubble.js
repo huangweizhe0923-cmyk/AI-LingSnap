@@ -167,13 +167,11 @@ const Bubble = {
     });
     bubble.querySelector('#ln-close').addEventListener('click', () => this.hide());
     bubble.querySelector('#ln-save').addEventListener('click', () => {
-      // Change highlight color to "saved" (green)
-      if (data._hlSpan) {
-        data._hlSpan.classList.remove('lingnote-hl');
-        data._hlSpan.classList.add('lingnote-hl-saved');
-      }
-      chrome.runtime.sendMessage({ type: 'SAVE_MODULE', data });
-      this.hide();
+      // Fetch sessions and show picker
+      chrome.runtime.sendMessage({ type: 'GET_SESSIONS' }, (res) => {
+        const sessions = (res && res.sessions) || [];
+        Bubble._showPicker(data, sessions, bubble, darkMode);
+      });
     });
     bubble.querySelector('#ln-expand').addEventListener('click', () => {
       if (data._hlSpan) {
@@ -193,6 +191,62 @@ const Bubble = {
       `${this.escapeHtml(t.text)}<span class="bubble-token-muted">(${this.escapeHtml(t.pos)})</span>`
     );
     return `<div class="bubble-tokens">${parts.join(' · ')}</div>`;
+  },
+
+  /** Show session picker inside the bubble */
+  _showPicker(data, sessions, bubbleEl, darkMode) {
+    const bg = darkMode ? '#313244' : '#f5f5f5';
+    const text = darkMode ? '#cdd6f4' : '#333';
+    const hoverBg = darkMode ? '#45475a' : '#e8e8e8';
+
+    const listHtml = sessions.length === 0
+      ? `<div style="padding:8px;font-size:12px;color:#999;">暂无笔记，将创建新笔记</div>`
+      : sessions.slice(0, 5).map(s => `
+          <div class="ln-session-opt" data-sid="${s.id}" style="padding:8px 10px;cursor:pointer;font-size:12px;border-radius:6px;margin:2px 0;color:${text};">
+            ${s.lang === 'ja' ? '🇯🇵' : '🇰🇷'} ${this.escapeHtml(s.title)}
+            <span style="color:#999;font-size:10px;">(${s.modules.length}条)</span>
+          </div>
+        `).join('');
+
+    bubbleEl.querySelector('.bubble-actions').innerHTML = `
+      <div style="width:100%;">
+        <div style="font-size:12px;margin-bottom:6px;color:${darkMode?'#a6adc8':'#666'};">选择笔记或创建新笔记:</div>
+        <div style="max-height:150px;overflow-y:auto;margin-bottom:6px;background:${bg};border-radius:6px;padding:4px;">
+          ${listHtml}
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="bubble-btn ln-new-session" style="flex:1;">＋ 新建笔记</button>
+          <button class="bubble-btn ln-cancel-save" style="flex:1;">取消</button>
+        </div>
+      </div>
+    `;
+
+    // Hover effect
+    bubbleEl.querySelectorAll('.ln-session-opt').forEach(opt => {
+      opt.addEventListener('mouseenter', () => { opt.style.background = hoverBg; });
+      opt.addEventListener('mouseleave', () => { opt.style.background = ''; });
+      opt.addEventListener('click', () => {
+        if (data._hlSpan) {
+          data._hlSpan.classList.remove('lingnote-hl');
+          data._hlSpan.classList.add('lingnote-hl-saved');
+        }
+        chrome.runtime.sendMessage({ type: 'SAVE_MODULE', data, sessionId: opt.dataset.sid });
+        this.hide();
+      });
+    });
+
+    bubbleEl.querySelector('.ln-new-session').addEventListener('click', () => {
+      chrome.runtime.sendMessage({ type: 'SAVE_MODULE', data });
+      if (data._hlSpan) {
+        data._hlSpan.classList.remove('lingnote-hl');
+        data._hlSpan.classList.add('lingnote-hl-saved');
+      }
+      this.hide();
+    });
+
+    bubbleEl.querySelector('.ln-cancel-save').addEventListener('click', () => {
+      this.hide();
+    });
   },
 
   /** Show error message in the bubble */
