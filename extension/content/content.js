@@ -22,14 +22,14 @@
       const lang = detectLanguage(text);
       if (!lang) return;
 
-      // Get page-relative position (bubble uses position:absolute)
+      // Get viewport-relative position (bubble uses position:fixed)
       const range = selection.getRangeAt(0);
       const rect = range.getBoundingClientRect();
 
-      // Show bubble near the selection (page coords = viewport coords + scroll)
+      // Show bubble near the selection
       Bubble.showCompact(
-        rect.left + window.scrollX,
-        rect.bottom + window.scrollY + 6,
+        rect.left,
+        rect.bottom + 6,
         text
       );
 
@@ -72,13 +72,17 @@
 
   // ── Hide bubble on click elsewhere ──
   document.addEventListener('mousedown', (e) => {
-    // Don't hide if clicking inside bubble or sidebar
     if (e.target.closest('#lingnote-bubble-host') ||
         e.target.closest('#lingnote-sidebar-host')) {
       return;
     }
     Bubble.hide();
   });
+
+  // ── Hide bubble on scroll (text moved out of view) ──
+  window.addEventListener('scroll', () => {
+    if (Bubble.visible) Bubble.hide();
+  }, { passive: true });
 
   // ── Message Listener (from Service Worker) ──
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
