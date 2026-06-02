@@ -3,11 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <title>LingNote</title>
+  <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div id="app">
-    <h1>LingNote</h1>
-    <p>你的学习笔记</p>
+    <header>
+      <h1>📄 LingNote</h1>
+      <div class="header-actions">
+        <button id="btn-new-session" title="新建笔记">＋</button>
+        <button id="btn-settings" title="设置">⚙️</button>
+      </div>
+    </header>
+
+    <div class="filter-bar">
+      <input type="text" id="search-input" placeholder="搜索笔记...">
+      <select id="lang-filter">
+        <option value="all">全部</option>
+        <option value="ja">🇯🇵 日语</option>
+        <option value="ko">🇰🇷 韩语</option>
+      </select>
+    </div>
+
+    <div id="session-list">
+      <div class="empty-state">暂无笔记，开始浏览日语/韩语网页吧</div>
+    </div>
+
+    <footer>
+      <button id="btn-delete-selected" disabled>🗑️ 删除</button>
+      <button id="btn-export-selected" class="primary" disabled>📥 导出MD (Pro)</button>
+    </footer>
   </div>
   <script src="popup.js"></script>
 </body>
