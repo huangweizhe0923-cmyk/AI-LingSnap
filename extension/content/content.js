@@ -44,18 +44,21 @@
         if (pendingRequest !== text) return;
 
         if (chrome.runtime.lastError) {
-          console.error('[LingNote] Analyze error:', chrome.runtime.lastError);
+          console.error('[LingNote] SW error:', chrome.runtime.lastError.message);
+          Bubble.showError('Service Worker 未响应，请刷新扩展');
           return;
         }
-        if (response && response.error) {
+        if (!response) {
+          Bubble.showError('未收到响应');
+          return;
+        }
+        if (response.error) {
           Bubble.showError(response.error);
           return;
         }
-        if (response) {
-          response.text = text;
-          response.lang = lang;
-          Bubble.showResult(response);
-        }
+        response.text = text;
+        response.lang = lang;
+        Bubble.showResult(response);
       });
     }, 10);
   });

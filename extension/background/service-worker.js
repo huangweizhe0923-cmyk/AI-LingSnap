@@ -1,19 +1,26 @@
 // service-worker.js — Background Service Worker
 'use strict';
 
-// Import lib modules (ES modules in MV3)
-try { importScripts(
-  '../lib/storage.js',
-  '../lib/note-engine.js',
-  '../lib/api.js',
-  '../lib/tts.js',
-  '../lib/md-exporter.js',
-  '../lib/theme.js'
-); } catch(e) { console.error('[LingNote] Failed to load libs:', e); }
+console.log('[LingNote] SW starting...');
+
+// Import lib modules
+try {
+  importScripts(
+    '../lib/storage.js',
+    '../lib/note-engine.js',
+    '../lib/api.js',
+    '../lib/tts.js',
+    '../lib/md-exporter.js',
+    '../lib/theme.js'
+  );
+  console.log('[LingNote] SW libs loaded OK');
+} catch(e) {
+  console.error('[LingNote] SW libs FAILED:', e.message, e.stack);
+}
 
 // ── Message Router ──
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  console.log('[LingNote] SW message:', message.type);
+  console.log('[LingNote] SW received:', message.type);
 
   handleMessage(message, sender).then(sendResponse).catch(err => {
     console.error('[LingNote] Handler error:', err);
