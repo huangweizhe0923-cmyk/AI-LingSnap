@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI LingSnap 隐私政策</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; max-width: 700px; margin: 40px auto; padding: 20px; line-height: 1.8; color: #333; }
+  h1 { color: #1b5e20; } h2 { color: #333; margin-top: 24px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; font-size: 14px; }
+  th { background: #f5f5f5; }
+</style>
+</head>
+<body>
+<h1>隐私政策</h1>
+<p><strong>AI LingSnap</strong> 扩展尊重并保护所有用户的隐私权。</p>
+
+<h2>数据收集</h2>
+<p><strong>AI LingSnap 不收集、不存储、不上传任何个人数据。</strong></p>
+<ul>
+  <li>您选中的文本会通过您配置的 AI API（如 DeepSeek）进行语言分析，但扩展本身不会在服务器端存储这些文本</li>
+  <li>API 调用由对应的 AI 服务商处理，受其隐私政策约束</li>
+</ul>
+
+<h2>本地存储</h2>
+<ul>
+  <li>笔记、分析缓存和设置<strong>仅保存在您的浏览器本地</strong>（chrome.storage.local）</li>
+  <li>这些数据不会上传到任何外部服务器</li>
+  <li>卸载扩展时，所有本地数据将被清除</li>
+</ul>
+
+<h2>第三方服务</h2>
+<ul>
+  <li><strong>AI API</strong> — 用于文本分析（翻译、语法分析）。仅在您选中文本并触发分析时调用。</li>
+  <li>您可以在设置页面自由选择和更换 AI 服务提供商</li>
+</ul>
+
+<h2>权限说明</h2>
+<table>
+  <tr><th>权限</th><th>用途</th></tr>
+  <tr><td>storage</td><td>在本地保存笔记和设置</td></tr>
+  <tr><td>activeTab</td><td>获取当前页面 URL（笔记来源标记）</td></tr>
+  <tr><td>scripting</td><td>点击图标时注入侧边栏</td></tr>
+  <tr><td>tts</td><td>朗读选中的文本</td></tr>
+  <tr><td>downloads</td><td>导出笔记文件</td></tr>
+  <tr><td>contextMenus</td><td>右键菜单打开侧边栏</td></tr>
+</table>
+
+<h2>联系方式</h2>
+<p>如对本隐私政策有任何疑问，请在扩展的 Chrome Web Store 页面留言。</p>
+
+<p style="color:#999;margin-top:32px;">最后更新：2026-06-02</p>
+</body>
+</html>
