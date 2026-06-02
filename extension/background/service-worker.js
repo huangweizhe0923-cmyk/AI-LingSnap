@@ -3,6 +3,21 @@
 
 console.log('[LingNote] SW starting...');
 
+// ── Context Menu (re-create on every SW start, remove dupes first) ──
+chrome.contextMenus.removeAll(() => {
+  chrome.contextMenus.create({
+    id: 'open-sidebar',
+    title: '📄 打开 LingNote 笔记侧边栏',
+    contexts: ['page']
+  });
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === 'open-sidebar') {
+    chrome.tabs.sendMessage(tab.id, { type: 'OPEN_SIDEBAR_FROM_CONTEXT' }).catch(() => {});
+  }
+});
+
 // Import lib modules
 try {
   importScripts(

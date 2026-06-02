@@ -8,7 +8,8 @@
     "activeTab",
     "identity",
     "tts",
-    "downloads"
+    "downloads",
+    "contextMenus"
   ],
   "host_permissions": [
     "https://*.lingnote.workers.dev/*"

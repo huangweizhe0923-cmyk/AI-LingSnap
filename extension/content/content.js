@@ -143,6 +143,9 @@
       case 'CLEAR_HIGHLIGHTS':
         clearAllHighlights();
         break;
+      case 'OPEN_SIDEBAR_FROM_CONTEXT':
+        chrome.runtime.sendMessage({ type: 'OPEN_SIDEBAR' });
+        break;
     }
   });
 })();
