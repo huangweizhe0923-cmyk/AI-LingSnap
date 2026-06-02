@@ -2,11 +2,101 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>LingNote Settings</title>
+  <title>LingNote 设置</title>
+  <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <h1>LingNote 设置</h1>
-  <p>设置页面</p>
+  <div id="app">
+    <header>
+      <h1>⚙️ LingNote 设置</h1>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="account">🔑 账号</button>
+      <button class="tab" data-tab="voice">🎤 语音</button>
+      <button class="tab" data-tab="appearance">🎨 外观</button>
+      <button class="tab" data-tab="member">💎 会员</button>
+    </nav>
+
+    <div class="tab-content">
+      <!-- Account Tab -->
+      <div id="tab-account" class="tab-panel active">
+        <section>
+          <h2>Google 账号</h2>
+          <div id="auth-status">
+            <button id="btn-login" class="btn">使用 Google 账号登录</button>
+          </div>
+        </section>
+        <section>
+          <h2>Gemini API Key</h2>
+          <p class="hint">免费获取：<a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a></p>
+          <div class="input-group">
+            <input type="password" id="api-key-input" placeholder="输入你的 Gemini API Key...">
+            <button id="btn-save-key" class="btn primary">保存</button>
+          </div>
+        </section>
+        <section>
+          <h2>今日用量</h2>
+          <div id="usage-bar">
+            <div class="usage-fill"></div>
+          </div>
+          <p id="usage-text" class="hint">加载中...</p>
+        </section>
+      </div>
+
+      <!-- Voice Tab -->
+      <div id="tab-voice" class="tab-panel">
+        <section>
+          <h2>语速</h2>
+          <input type="range" id="tts-rate" min="0.5" max="2.0" step="0.1" value="1.0">
+          <span id="tts-rate-value">1.0x</span>
+        </section>
+        <section>
+          <h2>音调</h2>
+          <input type="range" id="tts-pitch" min="0.5" max="2.0" step="0.1" value="1.0">
+          <span id="tts-pitch-value">1.0</span>
+        </section>
+        <button id="btn-test-tts" class="btn">🔊 测试发音</button>
+      </div>
+
+      <!-- Appearance Tab -->
+      <div id="tab-appearance" class="tab-panel">
+        <section>
+          <h2>主题</h2>
+          <select id="theme-select">
+            <option value="system">跟随系统</option>
+            <option value="light">亮色</option>
+            <option value="dark">暗色</option>
+          </select>
+        </section>
+      </div>
+
+      <!-- Member Tab -->
+      <div id="tab-member" class="tab-panel">
+        <div id="member-status">
+          <div class="plan-card current">
+            <h3>🆓 免费版</h3>
+            <p>正在使用</p>
+          </div>
+        </div>
+        <section>
+          <h2>功能对比</h2>
+          <table class="feature-table">
+            <tr><td>划词翻译</td><td>✅</td><td>✅</td></tr>
+            <tr><td>基础词性标注</td><td>✅</td><td>✅</td></tr>
+            <tr><td>TTS发音</td><td>✅</td><td>✅</td></tr>
+            <tr><td>笔记管理</td><td>✅</td><td>✅</td></tr>
+            <tr><td>深度语法分析</td><td>❌</td><td>✅</td></tr>
+            <tr><td>语法点详解(JLPT)</td><td>❌</td><td>✅</td></tr>
+            <tr><td>句子结构树</td><td>❌</td><td>✅</td></tr>
+            <tr><td>相似语法对比</td><td>❌</td><td>✅</td></tr>
+            <tr><td>Markdown导出</td><td>❌</td><td>✅</td></tr>
+          </table>
+        </section>
+        <button id="btn-upgrade" class="btn primary" style="width:100%;">💎 升级 Pro — ¥19/月</button>
+      </div>
+    </div>
+  </div>
   <script src="options.js"></script>
 </body>
 </html>
