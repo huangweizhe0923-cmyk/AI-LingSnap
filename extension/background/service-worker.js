@@ -28,14 +28,11 @@ async function handleMessage(message, sender) {
     // ── ANALYZE: Translate + grammar analysis ──
     case 'ANALYZE': {
       const { text, lang } = message;
-      let isPro = false;
-      try {
-        const status = await API.getUserStatus();
-        isPro = status.isPro;
-      } catch (e) { /* offline or not logged in, use free tier */ }
-
-      const result = await API.analyze({ text, lang, isPro });
-      return result;
+      // TODO: Switch to real API when Worker is deployed:
+      // let isPro = false;
+      // try { const status = await API.getUserStatus(); isPro = status.isPro; } catch (e) {}
+      // return await API.analyze({ text, lang, isPro });
+      return mockAnalyze(text, lang);
     }
 
     // ── SPEAK: TTS ──
