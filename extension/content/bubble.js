@@ -167,10 +167,19 @@ const Bubble = {
     });
     bubble.querySelector('#ln-close').addEventListener('click', () => this.hide());
     bubble.querySelector('#ln-save').addEventListener('click', () => {
+      // Change highlight color to "saved" (green)
+      if (data._hlSpan) {
+        data._hlSpan.classList.remove('lingnote-hl');
+        data._hlSpan.classList.add('lingnote-hl-saved');
+      }
       chrome.runtime.sendMessage({ type: 'SAVE_MODULE', data });
       this.hide();
     });
     bubble.querySelector('#ln-expand').addEventListener('click', () => {
+      if (data._hlSpan) {
+        data._hlSpan.classList.remove('lingnote-hl');
+        data._hlSpan.classList.add('lingnote-hl-saved');
+      }
       chrome.runtime.sendMessage({ type: 'OPEN_SIDEBAR' });
       chrome.runtime.sendMessage({ type: 'SAVE_MODULE', data });
       this.hide();

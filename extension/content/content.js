@@ -9,6 +9,41 @@
 
   let pendingRequest = null;
 
+  // ── Highlight Styles ──
+  const hlStyle = document.createElement('style');
+  hlStyle.textContent = `
+    .lingnote-hl { background: #fdfd6b; border-radius: 2px; cursor: pointer; }
+    .lingnote-hl:hover { background: #ffeb3b; }
+    .lingnote-hl-saved { background: #a5d6a7; }
+    .lingnote-hl-saved:hover { background: #81c784; }
+  `;
+  document.head.appendChild(hlStyle);
+
+  // Track highlighted ranges for later lookup
+  const highlightedRanges = [];
+
+  /** Wrap the current selection in a highlight span */
+  function highlightSelection() {
+    try {
+      const selection = window.getSelection();
+      if (!selection.rangeCount) return null;
+      const range = selection.getRangeAt(0);
+      if (range.collapsed) return null;
+
+      // Only highlight if selection is within a single text node
+      if (range.startContainer !== range.endContainer) return null;
+
+      const span = document.createElement('span');
+      span.className = 'lingnote-hl';
+      range.surroundContents(span);
+      highlightedRanges.push({ span, saved: false });
+      return span;
+    } catch (e) {
+      // surroundContents fails on cross-element selections — skip highlighting
+      return null;
+    }
+  }
+
   // ── Text Selection Handler ──
   document.addEventListener('mouseup', () => {
     setTimeout(() => {
@@ -26,6 +61,9 @@
       const range = selection.getRangeAt(0);
       const rect = range.getBoundingClientRect();
 
+      // Highlight selected text on page
+      const hlSpan = highlightSelection();
+
       // Show bubble near the selection
       Bubble.showCompact(
         rect.left,
@@ -35,14 +73,12 @@
 
       // Request analysis from Service Worker
       pendingRequest = text;
-      console.log('[LingNote] CS sending ANALYZE:', text, 'lang:', lang, 'extId:', chrome.runtime.id);
       try {
         chrome.runtime.sendMessage({
           type: 'ANALYZE',
           text,
           lang
         }, (response) => {
-          console.log('[LingNote] CS got response:', response, 'lastError:', chrome.runtime.lastError);
           // Only show result if user hasn't selected something else
           if (pendingRequest !== text) return;
 
@@ -61,6 +97,8 @@
           }
           response.text = text;
           response.lang = lang;
+          // Pass highlight span reference for later "saved" marking
+          if (hlSpan) response._hlSpan = hlSpan;
           Bubble.showResult(response);
         });
       } catch (err) {
