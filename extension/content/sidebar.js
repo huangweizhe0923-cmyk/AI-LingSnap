@@ -6,6 +6,7 @@ const Sidebar = {
   shadow: null,
   open: false,
   session: null,
+  allSessions: [],
 
   /** Create sidebar DOM */
   ensureHost() {
@@ -40,12 +41,38 @@ const Sidebar = {
         box-shadow: -4px 0 20px rgba(0,0,0,0.2);
       }
       .sidebar-header {
-        padding: 14px 16px;
+        padding: 10px 16px;
         border-bottom: 1px solid ${darkMode ? '#313244' : '#e0e0e0'};
-        display: flex; justify-content: space-between; align-items: center;
       }
-      .sidebar-title { font-weight: 700; font-size: 14px; }
-      .sidebar-subtitle { font-size: 10px; color: ${darkMode ? '#6c7086' : '#999'}; }
+      .header-row {
+        display: flex; align-items: center; gap: 8px;
+      }
+      .btn-icon {
+        cursor: pointer; font-size: 16px; flex-shrink: 0;
+        opacity: 0.7; transition: opacity 0.15s;
+      }
+      .btn-icon:hover { opacity: 1; }
+      .btn-icon.danger { color: ${darkMode ? '#f38ba8' : '#e53935'}; }
+      .sidebar-title {
+        font-weight: 700; font-size: 14px; flex: 1; min-width: 0;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        cursor: pointer;
+      }
+      .sidebar-title:hover { text-decoration: underline; }
+      .rename-input {
+        flex: 1; font-size: 14px; font-weight: 700;
+        background: ${surface}; color: ${text};
+        border: 1px solid ${darkMode ? '#45475a' : '#ddd'};
+        border-radius: 4px; padding: 2px 6px;
+      }
+      .sidebar-subtitle { font-size: 10px; color: ${darkMode ? '#6c7086' : '#999'}; margin-top: 2px; }
+      .search-box {
+        width: 100%; margin-top: 8px; padding: 6px 10px;
+        background: ${surface}; color: ${text};
+        border: 1px solid ${darkMode ? '#45475a' : '#ddd'};
+        border-radius: 6px; font-size: 11px;
+        display: none;
+      }
       .sidebar-body { flex: 1; overflow-y: auto; padding: 10px; }
       .sidebar-footer {
         padding: 10px 14px;
@@ -59,6 +86,7 @@ const Sidebar = {
       }
       .card.vocab { border-left-color: ${darkMode ? '#a6e3a1' : '#2e7d32'}; }
       .card.sentence { border-left-color: ${darkMode ? '#89b4fa' : '#1a73e8'}; }
+      .card.hidden { display: none; }
       .card-type {
         font-size: 10px; padding: 2px 6px; border-radius: 3px; display: inline-block;
         margin-bottom: 4px;
@@ -82,6 +110,11 @@ const Sidebar = {
         text-align: center; padding: 6px; background: ${darkMode ? '#3e351e' : '#fff8e1'};
         border-radius: 4px; font-size: 10px; margin-top: 6px;
       }
+      select {
+        width: 100%; margin-top: 4px; padding: 4px; font-size: 11px;
+        background: ${surface}; color: ${text};
+        border: 1px solid ${darkMode ? '#45475a' : '#ddd'}; border-radius: 4px;
+      }
     `;
     return style;
   },
@@ -93,12 +126,12 @@ const Sidebar = {
     this.shadow.innerHTML = '';
     this.shadow.appendChild(this.injectStyles(true));
 
-    // Load all sessions for the switcher dropdown
     let allSessions = [];
     try {
       const res = await new Promise(r => chrome.runtime.sendMessage({ type: 'GET_SESSIONS' }, r));
       allSessions = (res && res.sessions) || [];
     } catch (e) {}
+    this.allSessions = allSessions;
 
     const sidebar = document.createElement('div');
     sidebar.className = 'sidebar';
@@ -119,31 +152,34 @@ const Sidebar = {
     const cards = session.modules.map(m => this.renderCard(m)).join('');
     allSessions = allSessions || [];
 
-    // Session switcher dropdown options
     const sessionOptions = allSessions.map(s => {
       const sel = s.id === session.id ? ' selected' : '';
       return `<option value="${s.id}"${sel}>${s.lang==='ja'?'🇯🇵':'🇰🇷'} ${this.escapeHtml(s.title)} (${s.modules.length}条)</option>`;
     }).join('');
 
     const dropdownHtml = allSessions.length > 1 ? `
-      <select id="ln-session-switcher" style="width:100%;margin-top:6px;padding:4px;font-size:11px;background:${this.isDark()?'#313244':'#fff'};color:inherit;border:1px solid ${this.isDark()?'#45475a':'#ddd'};border-radius:4px;">
+      <select id="ln-session-switcher">
         ${sessionOptions}
       </select>
     ` : '';
 
     return `
       <div class="sidebar-header">
-        <div style="flex:1;min-width:0;">
-          <div class="sidebar-title">📄 ${this.escapeHtml(session.title)}</div>
-          <div class="sidebar-subtitle">${summary.total}个模块 · ${new Date(session.updatedAt).toLocaleTimeString()}</div>
-          ${dropdownHtml}
+        <div class="header-row">
+          <span class="btn-icon" id="ln-back-list" title="返回笔记列表">⬅</span>
+          <span class="sidebar-title" id="ln-title-display" title="点击重命名">📄 ${this.escapeHtml(session.title)}</span>
+          <input class="rename-input" id="ln-rename-input" style="display:none;" maxlength="60">
+          <span class="btn-icon" id="ln-search-toggle" title="搜索">🔍</span>
+          <span class="btn-icon danger" id="ln-delete-session" title="删除此笔记">🗑️</span>
+          <span class="btn-icon" id="ln-sidebar-close" title="关闭侧边栏">✕</span>
         </div>
-        <div style="display:flex;gap:8px;">
-          <span id="ln-sidebar-close" style="cursor:pointer;">◀</span>
-        </div>
+        <input class="search-box" id="ln-module-search" placeholder="搜索模块...">
+        <div class="sidebar-subtitle">${summary.total}个模块 · ${new Date(session.updatedAt).toLocaleTimeString()}</div>
+        ${dropdownHtml}
       </div>
       <div class="sidebar-body">
-        ${cards || '<div style="text-align:center;color:#999;padding:20px;">还没有笔记模块，选中文本开始学习吧</div>'}
+        <div id="ln-no-results" style="display:none;text-align:center;color:#999;padding:20px;">没有匹配的模块</div>
+        ${cards || '<div id="ln-empty" style="text-align:center;color:#999;padding:20px;">还没有笔记模块，选中文本开始学习吧</div>'}
       </div>
       <div class="sidebar-footer">
         <input class="note-input" id="ln-note-input" placeholder="✏️ 添加你的备注..." value="${this.escapeHtml(session.note || '')}">
@@ -190,18 +226,95 @@ const Sidebar = {
 
   /** Bind event listeners */
   bindEvents(container, session) {
+    // Close sidebar
     container.querySelector('#ln-sidebar-close').addEventListener('click', () => this.hide());
+
+    // Back to session list (opens popup)
+    container.querySelector('#ln-back-list').addEventListener('click', () => {
+      chrome.runtime.sendMessage({ type: 'OPEN_POPUP' });
+    });
+
+    // Delete current session
+    container.querySelector('#ln-delete-session').addEventListener('click', () => {
+      if (!confirm(`确认删除笔记「${session.title}」？此操作不可撤销。`)) return;
+      chrome.runtime.sendMessage({ type: 'DELETE_SESSION', sessionId: session.id }, (res) => {
+        if (res && res.ok) {
+          // Load next available session or hide
+          chrome.runtime.sendMessage({ type: 'GET_SESSIONS' }, (r2) => {
+            const remaining = (r2 && r2.sessions) || [];
+            if (remaining.length > 0) {
+              this.show(remaining[0]);
+            } else {
+              this.hide();
+            }
+          });
+        }
+      });
+    });
+
+    // Search toggle
+    let searchVisible = false;
+    container.querySelector('#ln-search-toggle').addEventListener('click', () => {
+      searchVisible = !searchVisible;
+      const box = container.querySelector('#ln-module-search');
+      box.style.display = searchVisible ? 'block' : 'none';
+      if (!searchVisible) {
+        box.value = '';
+        this.filterModules(container, '');
+      }
+      if (searchVisible) box.focus();
+    });
+
+    // Search input
+    container.querySelector('#ln-module-search').addEventListener('input', (e) => {
+      this.filterModules(container, e.target.value.toLowerCase());
+    });
+
+    // Inline rename: click title to edit
+    const titleDisplay = container.querySelector('#ln-title-display');
+    const renameInput = container.querySelector('#ln-rename-input');
+    let renaming = false;
+
+    titleDisplay.addEventListener('click', () => {
+      if (renaming) return;
+      renaming = true;
+      titleDisplay.style.display = 'none';
+      renameInput.style.display = 'block';
+      renameInput.value = session.title;
+      renameInput.focus();
+      renameInput.select();
+    });
+
+    const finishRename = () => {
+      if (!renaming) return;
+      renaming = false;
+      const newTitle = renameInput.value.trim() || session.title;
+      renameInput.style.display = 'none';
+      titleDisplay.style.display = 'block';
+      titleDisplay.textContent = '📄 ' + newTitle;
+      if (newTitle !== session.title) {
+        chrome.runtime.sendMessage({ type: 'RENAME_SESSION', sessionId: session.id, title: newTitle }, (res) => {
+          if (res && res.ok) {
+            session.title = newTitle;
+            this.session = session;
+          }
+        });
+      }
+    };
+
+    renameInput.addEventListener('blur', finishRename);
+    renameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { renameInput.blur(); }
+      if (e.key === 'Escape') { renameInput.value = session.title; renameInput.blur(); }
+    });
 
     // Session switcher dropdown
     const switcher = container.querySelector('#ln-session-switcher');
     if (switcher) {
       switcher.addEventListener('change', (e) => {
         const newId = e.target.value;
-        chrome.runtime.sendMessage({ type: 'GET_SESSIONS' }, (res) => {
-          const sessions = (res && res.sessions) || [];
-          const newSession = sessions.find(s => s.id === newId);
-          if (newSession) this.refresh(newSession);
-        });
+        const newSession = this.allSessions.find(s => s.id === newId);
+        if (newSession) this.refresh(newSession);
       });
     }
 
@@ -252,6 +365,29 @@ const Sidebar = {
     });
   },
 
+  /** Filter module cards by search text */
+  filterModules(container, query) {
+    const cards = container.querySelectorAll('.card');
+    const noResults = container.querySelector('#ln-no-results');
+    const empty = container.querySelector('#ln-empty');
+    let hasMatch = false;
+
+    cards.forEach(card => {
+      const text = card.querySelector('.card-text')?.textContent || '';
+      const trans = card.querySelector('.card-translation')?.textContent || '';
+      const detail = card.querySelector('.card-detail')?.textContent || '';
+      const all = (text + trans + detail).toLowerCase();
+      if (!query || all.includes(query)) {
+        card.classList.remove('hidden');
+        hasMatch = true;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    if (noResults) noResults.style.display = (query && !hasMatch && !empty) ? 'block' : 'none';
+  },
+
   /** Hide sidebar */
   hide() {
     if (this.host) this.host.style.display = 'none';
@@ -260,14 +396,22 @@ const Sidebar = {
   },
 
   /** Refresh content */
-  refresh(session) {
+  async refresh(session) {
     if (!this.open) return;
     this.session = session;
+
+    let allSessions = [];
+    try {
+      const res = await new Promise(r => chrome.runtime.sendMessage({ type: 'GET_SESSIONS' }, r));
+      allSessions = (res && res.sessions) || [];
+    } catch (e) {}
+    this.allSessions = allSessions;
+
     this.shadow.innerHTML = '';
     this.shadow.appendChild(this.injectStyles(true));
     const sidebar = document.createElement('div');
     sidebar.className = 'sidebar';
-    sidebar.innerHTML = this.renderSidebar(session);
+    sidebar.innerHTML = this.renderSidebar(session, allSessions);
     this.shadow.appendChild(sidebar);
     this.bindEvents(sidebar, session);
   },

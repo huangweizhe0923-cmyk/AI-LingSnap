@@ -242,6 +242,17 @@ async function handleMessage(message, sender) {
       return { ok: true };
     }
 
+    // ── RENAME_SESSION ──
+    case 'RENAME_SESSION': {
+      const { sessionId, title } = message;
+      let sessions = await Storage.getSessions();
+      let session = sessions.find(s => s.id === sessionId);
+      if (!session) return { error: 'Session not found' };
+      NoteEngine.rename(session, title);
+      await Storage.saveSessions(sessions);
+      return { ok: true, session };
+    }
+
     // ── CLEAR_HIGHLIGHTS: Remove all page highlights ──
     case 'CLEAR_HIGHLIGHTS': {
       chrome.tabs.sendMessage(sender.tab.id, {
