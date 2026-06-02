@@ -35,11 +35,13 @@
 
       // Request analysis from Service Worker
       pendingRequest = text;
+      console.log('[LingNote] CS sending ANALYZE:', text, 'lang:', lang, 'extId:', chrome.runtime.id);
       chrome.runtime.sendMessage({
         type: 'ANALYZE',
         text,
         lang
       }, (response) => {
+        console.log('[LingNote] CS got response:', response, 'lastError:', chrome.runtime.lastError);
         // Only show result if user hasn't selected something else
         if (pendingRequest !== text) return;
 
