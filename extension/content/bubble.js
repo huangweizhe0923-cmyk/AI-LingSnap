@@ -12,7 +12,7 @@ const Bubble = {
     if (this.host) return;
     this.host = document.createElement('div');
     this.host.id = 'lingnote-bubble-host';
-    this.host.style.cssText = 'position:fixed;z-index:2147483647;';
+    this.host.style.cssText = 'position:absolute;z-index:2147483647;';
     document.body.appendChild(this.host);
     this.shadow = this.host.attachShadow({ mode: 'open' });
   },

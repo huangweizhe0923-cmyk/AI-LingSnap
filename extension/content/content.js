@@ -22,14 +22,14 @@
       const lang = detectLanguage(text);
       if (!lang) return;
 
-      // Get viewport-relative position (bubble uses position:fixed)
+      // Get page-relative position (bubble uses position:absolute)
       const range = selection.getRangeAt(0);
       const rect = range.getBoundingClientRect();
 
-      // Show bubble near the selection
+      // Show bubble near the selection (page coords = viewport coords + scroll)
       Bubble.showCompact(
-        rect.left,
-        rect.bottom + 6,
+        rect.left + window.scrollX,
+        rect.bottom + window.scrollY + 6,
         text
       );
 
