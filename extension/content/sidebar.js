@@ -126,8 +126,8 @@ const Sidebar = {
       </div>
       <div class="sidebar-footer">
         <input class="note-input" id="ln-note-input" placeholder="✏️ 添加你的备注..." value="${this.escapeHtml(session.note || '')}">
-        <div style="display:flex;gap:6px;">
-          <button class="btn" id="ln-clear-selected" style="flex:1;background:transparent;border:1px solid ${this.isDark()?'#45475a':'#ddd'};color:inherit;">🗑️ 清空选中</button>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <button class="btn" id="ln-clear-highlights" style="flex:1;background:transparent;border:1px solid ${this.isDark()?'#45475a':'#ddd'};color:inherit;">🖊️ 清除荧光笔</button>
           <button class="btn btn-primary" id="ln-export-md" style="flex:1;">📥 导出MD</button>
         </div>
         <div class="pro-lock">💎 Pro 解锁 MD 导出 · <span id="ln-upgrade" style="color:#f9e2af;cursor:pointer;">升级</span></div>
@@ -211,6 +211,10 @@ const Sidebar = {
 
     container.querySelector('#ln-export-md').addEventListener('click', () => {
       chrome.runtime.sendMessage({ type: 'EXPORT_MD', sessionId: session.id });
+    });
+
+    container.querySelector('#ln-clear-highlights').addEventListener('click', () => {
+      chrome.runtime.sendMessage({ type: 'CLEAR_HIGHLIGHTS' });
     });
   },
 

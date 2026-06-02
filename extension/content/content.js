@@ -9,18 +9,18 @@
 
   let pendingRequest = null;
 
-  // ── Highlight Styles ──
+  // ── Highlight Styles (low saturation, transparent) ──
   const hlStyle = document.createElement('style');
   hlStyle.textContent = `
-    .lingnote-hl { background: #fdfd6b; border-radius: 2px; cursor: pointer; }
-    .lingnote-hl:hover { background: #ffeb3b; }
-    .lingnote-hl-saved { background: #a5d6a7; }
-    .lingnote-hl-saved:hover { background: #81c784; }
+    .lingnote-hl { background: rgba(255,235,59,0.25); border-radius: 2px; cursor: pointer; }
+    .lingnote-hl:hover { background: rgba(255,235,59,0.45); }
+    .lingnote-hl-saved { background: rgba(76,175,80,0.20); }
+    .lingnote-hl-saved:hover { background: rgba(76,175,80,0.40); }
   `;
   document.head.appendChild(hlStyle);
 
-  // Track highlighted ranges for later lookup
-  const highlightedRanges = [];
+  // Track highlighted spans
+  const highlightedSpans = [];
 
   /** Wrap the current selection in a highlight span */
   function highlightSelection() {
@@ -30,18 +30,26 @@
       const range = selection.getRangeAt(0);
       if (range.collapsed) return null;
 
-      // Only highlight if selection is within a single text node
       if (range.startContainer !== range.endContainer) return null;
 
       const span = document.createElement('span');
       span.className = 'lingnote-hl';
       range.surroundContents(span);
-      highlightedRanges.push({ span, saved: false });
+      highlightedSpans.push(span);
       return span;
     } catch (e) {
-      // surroundContents fails on cross-element selections — skip highlighting
       return null;
     }
+  }
+
+  /** Clear all highlights — unwrap spans and restore plain text */
+  function clearAllHighlights() {
+    highlightedSpans.forEach(span => {
+      if (span.parentNode) {
+        span.parentNode.replaceChild(document.createTextNode(span.textContent), span);
+      }
+    });
+    highlightedSpans.length = 0;
   }
 
   // ── Text Selection Handler ──
@@ -79,7 +87,6 @@
           text,
           lang
         }, (response) => {
-          // Only show result if user hasn't selected something else
           if (pendingRequest !== text) return;
 
           if (chrome.runtime.lastError) {
@@ -97,7 +104,6 @@
           }
           response.text = text;
           response.lang = lang;
-          // Pass highlight span reference for later "saved" marking
           if (hlSpan) response._hlSpan = hlSpan;
           Bubble.showResult(response);
         });
@@ -133,6 +139,9 @@
         break;
       case 'HIDE_SIDEBAR':
         Sidebar.hide();
+        break;
+      case 'CLEAR_HIGHLIGHTS':
+        clearAllHighlights();
         break;
     }
   });

@@ -226,6 +226,14 @@ async function handleMessage(message, sender) {
       return { ok: true };
     }
 
+    // ── CLEAR_HIGHLIGHTS: Remove all page highlights ──
+    case 'CLEAR_HIGHLIGHTS': {
+      chrome.tabs.sendMessage(sender.tab.id, {
+        type: 'CLEAR_HIGHLIGHTS'
+      }).catch(() => {});
+      return { ok: true };
+    }
+
     default:
       return { error: `Unknown message type: ${message.type}` };
   }
